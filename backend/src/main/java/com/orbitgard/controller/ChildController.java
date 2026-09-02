@@ -52,7 +52,7 @@ public class ChildController {
 
     @GetMapping("/activity/summary")
     @Operation(summary = "Get my spend and receipt counters",
-            description = "Spent today, spent this month, received this month, and blocked count — all over UTC windows. `blockedCount` counts REJECTED transactions; since limit violations currently persist nothing, it reads 0 until blocked-attempt recording exists.")
+            description = "Spent today, spent this month, received this month, and blocked count — all over UTC windows. `blockedCount` counts transactions recorded with BLOCKED status after a child spending-limit violation.")
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "Summary returned"),
             @ApiResponse(responseCode = "401", description = "Authentication required"),

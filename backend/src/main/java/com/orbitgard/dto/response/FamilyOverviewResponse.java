@@ -15,7 +15,7 @@ public record FamilyOverviewResponse(
         @Schema(description = "Sum of COMPLETED debits across all child wallets so far this month (UTC).", example = "415.00")
         BigDecimal spentThisMonth,
 
-        @Schema(description = "Count of REJECTED transactions across all child wallets this month. TransactionStatus has no BLOCKED value yet, so this only counts REJECTED for now.", example = "3")
+        @Schema(description = "Count of child-limit transactions recorded with BLOCKED status across all child wallets this month.", example = "3")
         long blockedAttempts
 ) {
 }

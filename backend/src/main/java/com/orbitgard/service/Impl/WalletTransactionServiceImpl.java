@@ -39,6 +39,19 @@ public class WalletTransactionServiceImpl implements WalletTransactionService {
     @Override
     @Transactional
     public WalletTransaction record(RecordTransactionRequest request) {
+        return record(request, null);
+    }
+
+    @Override
+    @Transactional
+    public WalletTransaction recordBlockedDebit(RecordTransactionRequest request) {
+        if (request.direction() != TransactionDirection.DEBIT) {
+            throw new IllegalArgumentException("Only debit attempts can be recorded as blocked");
+        }
+        return record(request, TransactionStatus.BLOCKED);
+    }
+
+    private WalletTransaction record(RecordTransactionRequest request, TransactionStatus requestedStatus) {
         TransactionRules.validateAmount(request.amountCents());
         TransactionRules.validateTypeDirection(request.type(), request.direction());
 
@@ -46,11 +59,15 @@ public class WalletTransactionServiceImpl implements WalletTransactionService {
                 .orElseThrow(() -> new NoSuchElementException("Wallet not found: " + request.walletId()));
 
         long balanceBefore = wallet.getBalanceCents();
-        TransactionStatus status = request.direction() == TransactionDirection.CREDIT
-                ? TransactionRules.initialCreditStatus(request.type(), request.amountCents())
-                : TransactionRules.initialDebitStatus();
+        TransactionStatus status = requestedStatus != null
+                ? requestedStatus
+                : request.direction() == TransactionDirection.CREDIT
+                    ? TransactionRules.initialCreditStatus(request.type(), request.amountCents())
+                    : TransactionRules.initialDebitStatus();
 
-        applyBalanceChange(wallet, request.direction(), request.amountCents(), status);
+        if (status != TransactionStatus.BLOCKED) {
+            applyBalanceChange(wallet, request.direction(), request.amountCents(), status);
+        }
         long balanceAfter = wallet.getBalanceCents();
 
         WalletTransaction transaction = WalletTransaction.builder()

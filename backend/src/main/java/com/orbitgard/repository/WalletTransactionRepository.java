@@ -142,16 +142,16 @@ public interface WalletTransactionRepository extends JpaRepository<WalletTransac
                                                   @Param("from") OffsetDateTime from,
                                                   @Param("to") OffsetDateTime to);
 
-    /** Count of REJECTED transactions across a set of wallets in a window — "blocked attempts". */
+    /** Count of BLOCKED transactions across a set of wallets in a window — "blocked attempts". */
     @Query("""
             SELECT COUNT(t)
             FROM WalletTransaction t
             WHERE t.walletId IN :walletIds
-              AND t.status = com.orbitgard.enums.TransactionStatus.REJECTED
+              AND t.status = com.orbitgard.enums.TransactionStatus.BLOCKED
               AND t.createdAt >= :from
               AND t.createdAt < :to
             """)
-    long countRejectedForWalletsBetween(@Param("walletIds") Collection<UUID> walletIds,
+    long countBlockedForWalletsBetween(@Param("walletIds") Collection<UUID> walletIds,
                                         @Param("from") OffsetDateTime from,
                                         @Param("to") OffsetDateTime to);
 }

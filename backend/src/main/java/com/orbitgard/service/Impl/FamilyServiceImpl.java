@@ -110,7 +110,7 @@ public class FamilyServiceImpl implements FamilyService {
                 childWalletIds, parentWalletId, monthStart, monthEnd);
         long spentCents = walletTransactionRepository.sumCompletedDebitsForWalletsBetween(
                 childWalletIds, monthStart, monthEnd);
-        long blockedAttempts = walletTransactionRepository.countRejectedForWalletsBetween(
+        long blockedAttempts = walletTransactionRepository.countBlockedForWalletsBetween(
                 childWalletIds, monthStart, monthEnd);
 
         return new FamilyOverviewResponse(

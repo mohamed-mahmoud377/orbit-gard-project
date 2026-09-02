@@ -15,7 +15,7 @@ public record ChildActivitySummaryResponse(
         @Schema(description = "COMPLETED credits received this month (UTC) — from a parent, a top-up, or a promo.", example = "500.00")
         BigDecimal receivedThisMonth,
 
-        @Schema(description = "REJECTED transactions this month. TransactionStatus has no BLOCKED value and limit violations persist nothing, so this reads 0 until blocked-attempt recording exists.", example = "0")
+        @Schema(description = "Child-limit transactions recorded with BLOCKED status this month.", example = "0")
         long blockedCount
 ) {
 }

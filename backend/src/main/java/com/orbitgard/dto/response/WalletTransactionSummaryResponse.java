@@ -12,7 +12,7 @@ public record WalletTransactionSummaryResponse(
         BigDecimal moneyOutThisMonth,
         @Schema(description = "Money currently held — same value as WalletBalanceResponse.held.", example = "50.00")
         BigDecimal currentlyHeld,
-        @Schema(description = "Count of REJECTED transactions. TransactionStatus has no EXPIRED value yet, so this only counts REJECTED for now.", example = "2")
+        @Schema(description = "Count of child-limit transactions recorded with BLOCKED status.", example = "2")
         long rejectedCount
 ) {
 }

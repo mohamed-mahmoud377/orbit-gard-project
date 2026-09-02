@@ -10,6 +10,9 @@ public interface WalletTransactionService {
 
     WalletTransaction record(@Valid RecordTransactionRequest request);
 
+    /** Records a denied debit without changing the wallet balance. */
+    WalletTransaction recordBlockedDebit(@Valid RecordTransactionRequest request);
+
     WalletTransaction recordPromoCredit(UUID walletId, long amountCents);
 
     WalletTransaction recordTopUpCredit(UUID walletId, long amountCents, UUID paymentId);

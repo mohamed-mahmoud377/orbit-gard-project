@@ -7,6 +7,7 @@ import com.orbitgard.entity.User;
 import com.orbitgard.entity.Wallet;
 import com.orbitgard.entity.WalletTransaction;
 import com.orbitgard.enums.TransactionDirection;
+import com.orbitgard.enums.TransactionStatus;
 import com.orbitgard.enums.TransactionType;
 import com.orbitgard.enums.UserStatus;
 import com.orbitgard.exceptions.ApiException;
@@ -92,7 +93,21 @@ public class InternalTransferServiceImpl implements InternalTransferService {
                 .orElseThrow(() -> new NoSuchElementException("Receiver wallet not found: " + receiver.getId()))
                 .getId();
 
-        childSpendingLimitService.enforceIfChild(sender, senderWalletId, amountCents);
+        var exceededLimit = childSpendingLimitService.exceededLimitIfChild(sender, senderWalletId, amountCents);
+        if (exceededLimit.isPresent()) {
+            WalletTransaction blocked = walletTransactionService.recordBlockedDebit(RecordTransactionRequest.builder()
+                    .walletId(senderWalletId)
+                    .type(TransactionType.INTERNAL_TRANSFER)
+                    .direction(TransactionDirection.DEBIT)
+                    .amountCents(amountCents)
+                    .description("Transfer to @" + receiver.getUsername() + " blocked: " + exceededLimit.get().name())
+                    .counterparty(receiver.getUsername())
+                    .counterpartyWalletId(receiverWalletId)
+                    .build());
+            return new InternalTransferResponse(
+                    blocked.getId(), blocked.getReference(),
+                    null, null, TransactionStatus.BLOCKED.name());
+        }
 
         UUID firstId = senderWalletId.compareTo(receiverWalletId) <= 0 ? senderWalletId : receiverWalletId;
         UUID secondId = firstId.equals(senderWalletId) ? receiverWalletId : senderWalletId;

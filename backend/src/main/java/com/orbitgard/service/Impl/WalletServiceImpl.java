@@ -96,8 +96,8 @@ public class WalletServiceImpl implements WalletService {
                 wallet.getId(), TransactionDirection.CREDIT, TransactionStatus.COMPLETED, monthStart, monthEnd);
         long moneyOutCents = walletTransactionRepository.sumAmountCentsByWalletAndDirectionAndStatusAndPeriod(
                 wallet.getId(), TransactionDirection.DEBIT, TransactionStatus.COMPLETED, monthStart, monthEnd);
-        long rejectedCount = walletTransactionRepository.countByWalletAndStatusAndPeriod(
-                wallet.getId(), TransactionStatus.REJECTED, monthStart, monthEnd);
+        long blockedCount = walletTransactionRepository.countByWalletAndStatusAndPeriod(
+                wallet.getId(), TransactionStatus.BLOCKED, monthStart, monthEnd);
 
         BigDecimal currentlyHeld = walletMapper.toBalanceResponse(wallet).held();
 
@@ -105,7 +105,7 @@ public class WalletServiceImpl implements WalletService {
                 BigDecimal.valueOf(moneyInCents, 2),
                 BigDecimal.valueOf(moneyOutCents, 2),
                 currentlyHeld,
-                rejectedCount
+                blockedCount
         );
     }
 }

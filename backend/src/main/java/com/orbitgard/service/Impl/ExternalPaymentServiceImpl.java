@@ -176,11 +176,19 @@ public class ExternalPaymentServiceImpl implements ExternalPaymentService {
 
         Wallet wallet = walletService.requireByUserId(user.getId());
         long amountCents = MoneyConverter.majorToCents(request.cashAmount());
-        childSpendingLimitService.enforceIfChild(user, wallet.getId(), amountCents);
-
-
         WalletTransaction transaction;
-        try {
+        var exceededLimit = childSpendingLimitService.exceededLimitIfChild(user, wallet.getId(), amountCents);
+        if (exceededLimit.isPresent()) {
+            transaction = walletTransactionService.recordBlockedDebit(RecordTransactionRequest.builder()
+                    .walletId(wallet.getId())
+                    .type(TransactionType.EXTERNAL_TRANSFER)
+                    .direction(TransactionDirection.DEBIT)
+                    .amountCents(amountCents)
+                    .description("External payment blocked: " + exceededLimit.get().name()
+                            + "; Bought " + request.productName().trim() + " From: " + request.merchantName())
+                    .build());
+        } else {
+            try {
             // merchantName is deliberately left out of every persisted
             // field (description, counterparty, ...) -- only productName
             // is stored, in the human-readable description.
@@ -191,8 +199,9 @@ public class ExternalPaymentServiceImpl implements ExternalPaymentService {
                     .amountCents(amountCents)
                     .description("External payment: Bought " + request.productName().trim() + " From: " + request.merchantName())
                     .build());
-        } catch (IllegalStateException ex) {
-            throw new ApiException(ErrorCode.INSUFFICIENT_BALANCE, "cashAmount");
+            } catch (IllegalStateException ex) {
+                throw new ApiException(ErrorCode.INSUFFICIENT_BALANCE, "cashAmount");
+            }
         }
 
         // One-time use: burn the token now that the debit has posted.

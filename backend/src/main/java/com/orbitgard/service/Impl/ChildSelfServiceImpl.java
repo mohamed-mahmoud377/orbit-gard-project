@@ -130,11 +130,10 @@ public class ChildSelfServiceImpl implements ChildSelfService {
                         wallet.getId(), TransactionDirection.CREDIT, TransactionStatus.COMPLETED,
                         monthStart, monthEnd);
 
-        // REJECTED is the only durable signal for a refused transaction, and
-        // nothing currently writes it — limit violations throw without
-        // persisting. This reads 0 until blocked-attempt recording exists.
+        // BLOCKED is a persisted child-limit attempt and does not contribute
+        // to completed spending totals.
         long blockedCount = walletTransactionRepository.countByWalletAndStatusAndPeriod(
-                wallet.getId(), TransactionStatus.REJECTED, monthStart, monthEnd);
+                wallet.getId(), TransactionStatus.BLOCKED, monthStart, monthEnd);
 
         return new ChildActivitySummaryResponse(
                 MoneyConverter.centsToMajor(spentTodayCents),

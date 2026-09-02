@@ -4,7 +4,7 @@ import io.swagger.v3.oas.annotations.media.Schema;
 
 import java.util.UUID;
 
-@Schema(description = "Result of a completed internal transfer. Two linked transactions are always written — a debit on the sender and a credit on the receiver.")
+@Schema(description = "Result of an internal transfer attempt. A blocked child-limit attempt writes only the sender's BLOCKED debit record and does not move funds.")
 public record InternalTransferResponse(
 
         @Schema(description = "ID of the debit transaction recorded on the sender's wallet.")
@@ -13,13 +13,13 @@ public record InternalTransferResponse(
         @Schema(description = "Reference of the debit transaction, quotable by the sender.", example = "TXN-8F3A2B1C")
         String debitReference,
 
-        @Schema(description = "ID of the credit transaction recorded on the receiver's wallet.")
+        @Schema(description = "ID of the credit transaction recorded on the receiver's wallet; null when the attempt was blocked by a child spending limit.")
         UUID creditTransactionId,
 
-        @Schema(description = "Reference of the credit transaction, quotable by the receiver.", example = "TXN-4D9E7A02")
+        @Schema(description = "Reference of the credit transaction, quotable by the receiver; null when blocked.", example = "TXN-4D9E7A02")
         String creditReference,
 
-        @Schema(description = "Status the debit transaction was written with. COMPLETED if under EGP 5,000, PENDING if at or above the threshold — the debit is always COMPLETED and isn't reported separately.", example = "COMPLETED", allowableValues = {"COMPLETED", "PENDING"})
+        @Schema(description = "Attempt status. BLOCKED means a child spending limit was exceeded and no funds moved.", example = "COMPLETED", allowableValues = {"COMPLETED", "PENDING", "BLOCKED"})
         String debitStatus
 
 ) {}
